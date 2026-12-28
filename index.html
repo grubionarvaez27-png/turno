@@ -18,7 +18,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16p
 </main><div id="alerta"><h2>❌ TU TURNO NO EMPEZÓ</h2><p>Compartiste solo una pestaña o una ventana, no toda la pantalla. <b>Tu supervisor no te ve.</b> Dale al botón y elige “Pantalla completa”.</p><button class="p" id="reintentar">Compartir toda mi pantalla</button></div><div id="vozbar"></div><div id="cuenta"></div><div id="turno"></div><div id="dbg" style="position:fixed;left:8px;bottom:8px;z-index:10001;max-width:52%;background:#000c;color:#8fe6c8;font:12px/1.35 ui-monospace,monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap;pointer-events:none"></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script>
 // ↓↓↓ PEGA AQUÍ la URL de tu servidor (la que te da Apps Script al "Implementar"). Debe terminar en /exec ↓↓↓
 const SERVIDOR='https://script.google.com/macros/s/AKfycbxjb3A-5cYsrsOskGjsw81UjJV8Pl5FC5p2RzxnfAUhWlJxSOYSWFRMXvpl1wesC0-jQA/exec';
-const VERSION='v2';
+const VERSION='v3';
 try{const v=document.createElement('div');v.textContent='turno '+VERSION;v.style.cssText='position:fixed;top:6px;right:8px;z-index:10002;background:#0009;color:#7fd8c0;font:12px ui-monospace,monospace;padding:3px 7px;border-radius:6px;pointer-events:none';document.body.appendChild(v)}catch(e){}
 const C=Object.assign({servidor:SERVIDOR,cada:15e3,quieto:10*6e4,repetir:15*6e4,foto:[45*6e4,75*6e4],latido:2*6e4,sondeo:12e3,zona:[.33,.17,.75,.86],cambio:.12,alto:.3,gracia:2*6e4},window.__CFG||{});
 const $=i=>document.getElementById(i),clave=decodeURIComponent(location.hash.slice(1)),W=640,H=360,B=16;
@@ -198,4 +198,18 @@ relojT.onmessage=()=>{if(!track||pausa){quietoAviso(false);if(fueraDesde||verdeH
   if(fueraDesde){quietoAviso(false);const falta=FA.limite-(now-fueraDesde);if(falta>0){cartelTurno('rojo',falta);fueraAlarma(true,falta)}else{cartelTurno('rojo',0);fueraAlarma(true,0);if(!avisoFuera||now-avisoFuera>=C.repetir){avisoFuera=now;ultFoto=now;enviar('fuera',{min:Math.round((now-fueraDesde)/6e4)},true)}}}
   else{cartelTurno('');fueraAlarma(false);chequeaQuieto(now)}};
 window.addEventListener('beforeunload',e=>{if(track)e.preventDefault()});
+</script>
+<script>
+(async()=>{let jk='';try{jk=localStorage.getItem('jefeK')||''}catch(e){}if(!jk)return;
+try{const d=await fetch(SERVIDOR+'?'+new URLSearchParams({k:jk})).then(r=>r.json());if(!d.equipo)return;
+const base=location.href.split('#')[0].split('?')[0];const sec=document.createElement('section');sec.style.cssText='margin-top:16px;background:#161e33;border:1px solid #3f7cf5;border-radius:12px;padding:12px 14px';
+const h=document.createElement('b');h.textContent='Links de tus asesoras (solo lo ves tú)';const pp=document.createElement('p');pp.style.cssText='margin:4px 0 10px;font-size:14px';pp.textContent='Cópialo o mándalo por WhatsApp. Cada una abre SOLO el suyo, en Google Chrome.';sec.append(h,pp);
+for(const a of d.equipo){if(!a.c)continue;const url=base+'#'+a.c,f=document.createElement('div'),n=document.createElement('b'),cp=document.createElement('button'),wa=document.createElement('a');
+f.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap';n.style.cssText='flex:1;min-width:80px';n.textContent=a.n;
+cp.textContent='Copiar link';cp.style.cssText='width:auto;margin:0;padding:8px 12px;font-size:14px;background:#3f7cf5;color:#fff';cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.textContent='✅ Copiado'}catch(e){prompt('Copia este link:',url)}setTimeout(()=>cp.textContent='Copiar link',2500)};
+wa.textContent='Enviar por WhatsApp';wa.target='_blank';wa.rel='noopener';wa.style.cssText='padding:8px 12px;font-size:14px;font-weight:600;border-radius:10px;background:#1f9d55;color:#fff;text-decoration:none';
+wa.href='https://wa.me/?text='+encodeURIComponent('Hola '+a.n+', este es tu link de turno. Ábrelo en Google Chrome al empezar tu turno, dale al botón azul y comparte PANTALLA COMPLETA. Déjalo abierto todo el turno: '+url);
+f.append(n,cp,wa);sec.append(f)}
+const ver=document.createElement('a');ver.href=base.replace(/index\.html$/,'')+'ver.html#'+jk;ver.textContent='👀 Ver pantallas en vivo';ver.style.cssText='display:block;text-align:center;margin-top:6px;padding:10px;border-radius:10px;background:#2b3757;color:#e9edf6;text-decoration:none;font-weight:600';sec.append(ver);
+document.querySelector('main').append(sec)}catch(e){}})();
 </script></body></html>
