@@ -1,0 +1,201 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Cache-Control" content="no-store"><meta http-equiv="Pragma" content="no-cache"><title>Turno de ventas</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1322;color:#e9edf6;font:16px/1.5 system-ui,sans-serif;padding:20px}
+main{width:100%;max-width:460px;background:#161e33;border:1px solid #28324d;border-radius:14px;padding:26px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 16px;color:#aab4cc}#estado{font-weight:600;padding:12px 14px;border-radius:10px;background:#222c47;margin-bottom:16px;color:#e9edf6}
+#estado.ok{background:#12402c}#estado.mal{background:#5a1c25}#estado.pausa{background:#4d3a10}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;width:100%;margin-bottom:10px;cursor:pointer;background:#2b3757;color:#e9edf6}button.p{background:#3f7cf5;color:#fff}button:focus-visible{outline:3px solid #9cc0ff}
+.f{display:flex;gap:10px}ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:#aab4cc}[hidden]{display:none!important}
+.t{background:#222c47;border-radius:10px;padding:10px 12px;margin-bottom:8px}.t.no{background:#5a1c25}.t b{display:block}.t small{color:#c3cce0;display:block;margin:2px 0 8px;overflow-wrap:anywhere}.t .f{gap:8px}.t a,.t button{flex:1;margin:0;padding:8px;font-size:14px;text-align:center;border-radius:8px;text-decoration:none;font-weight:600;background:#2b3757;color:#e9edf6}.t a{background:#3f7cf5;color:#fff}
+.lista h2{font-size:16px;margin:0 0 8px}#pasos{border:1px solid #3f7cf5;border-radius:10px;padding:12px 14px;margin-bottom:16px}#pasos ol{margin:8px 0 0;padding-left:20px}#pasos.error{border:2px solid #ff5a5a;background:#5a1a22}body.error{background:#5a1a22}body.error p{color:#e9edf6}.conv{background:#222c47;border-radius:10px;padding:10px 12px;margin-bottom:12px}.conv.voz{background:#12402c}.conv p{margin:0 0 6px;color:#e9edf6;overflow-wrap:anywhere}.conv p.yo{color:#9cc0ff}.conv .log{max-height:150px;overflow:auto}.conv form{display:flex;gap:8px;margin-top:6px}.conv input{flex:1;min-width:0;font:inherit;color:#e9edf6;background:#0d1322;border:1px solid #3a4668;border-radius:8px;padding:8px 10px}.conv form button{width:auto;margin:0;padding:8px 12px}body.flota{display:block;padding:12px;min-height:0}#alerta{position:fixed;inset:0;z-index:9999;background:#5a1a22;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px}#alerta.on{display:flex}#alerta h2{font-size:26px;margin:0;line-height:1.2}#alerta p{color:#ffd9dd;margin:0;max-width:440px;font-size:17px}#alerta button{max-width:340px}#vozbar,#cuenta{position:fixed;left:50%;transform:translateX(-50%);max-width:94%;z-index:9998;display:none;padding:12px 18px;border-radius:12px;font-weight:600;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.55);font-size:15px}#vozbar{bottom:16px;background:#12402c;color:#eafff2;border:1px solid #2f8f5e}#cuenta{bottom:74px;background:#5a3a10;color:#ffe9c7;border:1px solid #c79a3a}#vozbar.on,#cuenta.on{display:block}#turno{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}#turno.on{display:flex}#turno.rojo{background:#5a1a22;color:#fff}#turno.verde{background:#12402c;color:#eafff2;pointer-events:none}#turno h2{font-size:30px;margin:0;line-height:1.15}#turno .reloj{font-size:66px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}#turno p{margin:0;max-width:470px;font-size:18px;opacity:.95}</style></head><body><main>
+<h1 id="hola">Turno de ventas</h1><p>Deja esta pestaña abierta durante todo tu turno.</p>
+<section id="conv" class="conv" aria-live="polite" hidden></section><section id="tareas" class="lista" aria-live="polite" hidden></section><audio id="oir" autoplay></audio><button id="flotar" hidden>Mostrar pendientes encima de FluxWin</button>
+<div id="estado" role="status">Sin compartir</div>
+<div id="pasos"><b>Se comparte toda la pantalla, no solo tu sistema de trabajo:</b><ol><li>Dale al botón azul y luego al de la ventanita que se abre.</li><li>Arriba elige <b>Pantalla completa</b> (o "Toda la pantalla").</li><li>Haz clic en la imagen de tu pantalla.</li><li>Dale a <b>Compartir</b>.</li></ol></div><button class="p" id="iniciar">Empezar turno y compartir pantalla</button>
+<div id="queve" style="margin-top:14px;padding:12px 14px;border:1px solid #2a3b36;border-radius:10px;background:#0f1a17;font-size:14px;line-height:1.55"><b>Qué revisa este control mientras dura tu turno:</b><ul style="margin:8px 0 0;padding-left:18px"><li>✅ Que tengas abierto <b>tu sistema de trabajo</b>. Si te sales a YouTube, juegos, WhatsApp u otra cosa, arranca una cuenta de <b>3 minutos</b> con alarma; si no vuelves, se le avisa a tu supervisor.</li><li>🟠 Que no te quedes <b>10 minutos sin moverte</b> en la misma pantalla (sin abrir chats ni escribir). Si pasa, se te avisa y luego a tu supervisor.</li><li>⏸️ Cuando pones <b>pausa</b> (baño, almuerzo) y cuando vuelves.</li><li>🔴 Si <b>dejas de compartir</b> la pantalla o se te va el internet.</li><li>👀 Tu supervisor puede ver tu pantalla <b>en vivo</b> cuando quiera.</li></ul><small style="display:block;margin-top:8px;opacity:.75">Se comparte toda la pantalla solo durante tu turno. No se leen ni guardan tus contraseñas.</small></div>
+<div id="enTurno" hidden><div class="f"><button data-m="almuerzo">Almuerzo</button><button data-m="baño">Baño</button><button data-m="otro motivo">Otro</button></div><button id="volver" class="p" hidden>Ya volví</button><button id="fin">Terminar turno</button></div>
+<p id="ultimo" role="log" style="margin:0 0 12px;font-size:14px"></p><ul><li>El bot revisa tu pantalla durante el turno y le manda fotos a tu supervisor: a ratos, sin hora fija, y cuando te quedas mucho rato en el mismo chat.</li><li>Tu supervisor puede ver tu pantalla en vivo en cualquier momento mientras compartes.</li><li>Solo funciona mientras compartes. En pausa no se toman fotos ni se ve en vivo.</li><li>Tu supervisor puede escribirte y hablarte por aquí. Él solo te escucha si tú activas tu micrófono, y se apaga cuando termina la llamada.</li><li>No compartas claves ni cosas personales en esa pantalla.</li></ul>
+</main><div id="alerta"><h2>❌ TU TURNO NO EMPEZÓ</h2><p>Compartiste solo una pestaña o una ventana, no toda la pantalla. <b>Tu supervisor no te ve.</b> Dale al botón y elige “Pantalla completa”.</p><button class="p" id="reintentar">Compartir toda mi pantalla</button></div><div id="vozbar"></div><div id="cuenta"></div><div id="turno"></div><div id="dbg" style="position:fixed;left:8px;bottom:8px;z-index:10001;max-width:52%;background:#000c;color:#8fe6c8;font:12px/1.35 ui-monospace,monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap;pointer-events:none"></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script>
+// ↓↓↓ PEGA AQUÍ la URL de tu servidor (la que te da Apps Script al "Implementar"). Debe terminar en /exec ↓↓↓
+const SERVIDOR='https://script.google.com/macros/s/AKfycbxjb3A-5cYsrsOskGjsw81UjJV8Pl5FC5p2RzxnfAUhWlJxSOYSWFRMXvpl1wesC0-jQA/exec';
+const VERSION='v1';
+try{const v=document.createElement('div');v.textContent='turno '+VERSION;v.style.cssText='position:fixed;top:6px;right:8px;z-index:10002;background:#0009;color:#7fd8c0;font:12px ui-monospace,monospace;padding:3px 7px;border-radius:6px;pointer-events:none';document.body.appendChild(v)}catch(e){}
+const C=Object.assign({servidor:SERVIDOR,cada:15e3,quieto:10*6e4,repetir:15*6e4,foto:[45*6e4,75*6e4],latido:2*6e4,sondeo:12e3,zona:[.33,.17,.75,.86],cambio:.12,alto:.3,gracia:2*6e4},window.__CFG||{});
+const $=i=>document.getElementById(i),clave=decodeURIComponent(location.hash.slice(1)),W=640,H=360,B=16;
+const azar=()=>Array.isArray(C.foto)?C.foto[0]+Math.random()*(C.foto[1]-C.foto[0]):C.foto;let proxima=azar();
+let track=null,pausa=null,ref=null,movio=0,aviso=0,ultFoto=0,ultLatido=0,hay=false,wake=null,ultFrame=0;let altoDesde=0,avisoD=0;
+const grande=new OffscreenCanvas(1280,720),gx=grande.getContext('2d'),chico=new OffscreenCanvas(W,H),cx=chico.getContext('2d',{willReadFrequently:true});
+if(!clave){$('iniciar').disabled=true;pinta('Este enlace está incompleto. Pide el tuyo a tu supervisor.','mal')}
+// Solo Google Chrome: otros navegadores (Opera GX, Edge, Firefox) duermen la pestaña y el aviso no llega.
+const UA=navigator.userAgent,esChrome=/Chrome\//.test(UA)&&!/OPR\/|Opera|Edg\/|Edge\/|Firefox|SamsungBrowser|YaBrowser/.test(UA);
+if(!esChrome){try{document.body.classList.add('error');$('iniciar').disabled=true;const p=$('pasos');p.className='error';p.replaceChildren();const b=document.createElement('b');b.textContent='⚠️ Abre esta página en Google Chrome';const t1=document.createElement('p');t1.style.marginTop='8px';t1.textContent='Este control de turno SOLO funciona en Google Chrome. Otros navegadores (Opera GX, Edge, Firefox) duermen la pestaña y el aviso a tu supervisor no sale.';const t2=document.createElement('p');t2.style.marginTop='8px';t2.textContent='Copia este link y ábrelo en Chrome: '+location.href;p.append(b,t1,t2);pinta('Ábrelo en Google Chrome','mal');document.title='⚠️ Ábrelo en Google Chrome'}catch(e){}}
+function pinta(t,c=''){$('estado').textContent=t;$('estado').className=c}
+// Avisos al asesor: en la página y como notificación de Chrome, aunque esté en otra pestaña.
+function avisa(t){$('ultimo').textContent=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})+' · '+t;(window.__av??=[]).push(t);try{if(Notification.permission==='granted')new Notification('Supervisión',{body:t,tag:'sup'})}catch(e){}}
+// Clientes por responder: arriba en la página y en una ventanita que queda encima de FluxWin.
+let tareas=[],vistas=new Set(),flota=null,firmaT='';
+function filaT(d,x){const e=(n,t)=>{const k=d.createElement(n);if(t)k.textContent=t;return k},c=e('div'),f=e('div');c.className='t'+(x.e==='no'?' no':'');f.className='f';
+  const m=Math.max(1,Math.round((Date.now()-x.d)/6e4)),dur=m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min';
+  c.append(e('b',(x.e==='no'?'Sigue sin respuesta: ':'')+x.c+' · espera '+dur),e('small',x.m));
+  if(x.e==='rev')f.append(e('small','Lo marcaste como hecho. Se está verificando.'));
+  else{const a=e('a','Abrir chat');a.href='#';a.target='fluxwin_sup';const b=e('button','Ya lo hice');b.onclick=()=>{x.e='rev';pintaT();enviar('hecho',{id:x.id})};f.append(a,b)}
+  c.append(f);return c}
+function pintaT(){const v=track&&!pausa?tareas:[],n=v.filter(x=>x.e!=='rev').length;
+  for(const[d,r]of[[document,$('tareas')],flota&&[flota.document,flota.document.getElementById('tareas')]].filter(Boolean)){const h=d.createElement('h2');h.textContent=n?'Clientes por responder: '+n:v.length?'Verificando tus respuestas':'Sin clientes pendientes';r.replaceChildren(h,...v.map(x=>filaT(d,x)));r.hidden=d===document&&!v.length}
+  $('flotar').hidden=!track||!!flota||!window.documentPictureInPicture}
+function recibeT(l){tareas=l.map(x=>{const y=tareas.find(z=>z.id===x.id);return y&&y.e==='rev'&&x.e==='pen'&&Date.now()-(y.m0||(y.m0=Date.now()))<6e4?{...x,e:'rev',m0:y.m0}:x});
+  for(const x of tareas){const k=x.id+x.e+x.d;if(x.e!=='rev'&&!vistas.has(k)){vistas.add(k);avisa(x.e==='no'?x.c+' sigue sin respuesta. Entra y respóndele.':x.c+' está esperando tu respuesta.')}}
+  const f=JSON.stringify(tareas)+Math.floor(Date.now()/6e4);if(f!==firmaT){firmaT=f;pintaT()}}
+$('flotar').onclick=async()=>{try{flota=await documentPictureInPicture.requestWindow({width:340,height:420});const d=flota.document,s=document.querySelector('style').cloneNode(true),r=d.createElement('section');r.id='tareas';r.className='lista';const cv=d.createElement('section');cv.id='conv';cv.className='conv';d.head.append(s);d.body.className='flota';d.body.append(cv,r);flota.addEventListener('pagehide',()=>{flota=null;pintaT();pintaC()});pintaT();pintaC()}catch(e){flota=null}};
+// Conversar con el supervisor: mensajes y voz por la misma conexión. El micrófono solo lo prende el asesor.
+let dichos=[],canal=null,voz=null,mic=null,habla=false,pidiendo=false;
+function manda(o){if(canal?.readyState!=='open')return false;canal.send(JSON.stringify(o));return true}
+function apagaMic(){mic?.getTracks().forEach(t=>t.stop());mic=null;voz?.sender.replaceTrack(null).catch(()=>{});manda({m:0})}
+async function prendeMic(){if(pidiendo||!habla)return;pidiendo=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!habla||!voz){s.getTracks().forEach(t=>t.stop());return}mic=s;await voz.sender.replaceTrack(s.getAudioTracks()[0]);manda({m:1})}catch(e){avisa('No se pudo usar tu micrófono. Dale permiso en la página de turno.')}finally{pidiendo=false;pintaC()}}
+function finVoz(){if(mic)apagaMic();habla=false;avisaVoz(false);pintaC()}
+function pintaC(){const ab=canal?.readyState==='open',ve=!!track&&(habla||dichos.length>0);
+  for(const[d,r]of[[document,$('conv')],flota&&[flota.document,flota.document.getElementById('conv')]].filter(Boolean)){r.hidden=!ve;r.className='conv'+(habla?' voz':'');const viejo=r.querySelector('input'),borr=viejo?.value||'',foco=viejo&&d.activeElement===viejo;
+    const e=(n,t,c)=>{const k=d.createElement(n);if(t)k.textContent=t;if(c)k.className=c;return k},h=[];
+    if(habla){h.push(e('p',mic?'🎙️ Tu micrófono está prendido: tu supervisor te escucha.':'🔊 Tu supervisor te está hablando.'));const b=e('button',mic?'Apagar mi micrófono':'Activar mi micrófono para responder',mic?'':'p');b.onclick=()=>{if(mic){apagaMic();pintaC()}else{if(d!==document)window.focus();prendeMic()}};h.push(b)}
+    if(dichos.length){const l=e('div','','log');l.append(...dichos.slice(-30).map(x=>e('p',x.h+' · '+(x.yo?'Tú':'Supervisor')+': '+x.t,x.yo?'yo':'')));h.push(l)}
+    const f=e('form'),i=e('input'),b=e('button','Enviar');i.maxLength=500;i.value=borr;i.autocomplete='off';i.setAttribute('aria-label','Respuesta');i.placeholder=ab?'Responde aquí':'Tu supervisor ya no está conectado';b.disabled=!ab;f.append(i,b);f.onsubmit=ev=>{ev.preventDefault();const t=i.value.trim();if(t&&manda({t})){i.value='';dice(true,t)}};h.push(f);
+    r.replaceChildren(...h);const l=r.querySelector('.log');if(l)l.scrollTop=1e6;if(foco)i.focus()}}
+function dice(yo,t){dichos.push({yo,t,h:new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})});pintaC()}
+let tVoz=null,tVozBeep=null;function vozBanner(t){const b=$('vozbar');if(t){b.textContent=t;b.classList.add('on')}else b.classList.remove('on')}function avisaVoz(on){if(on){try{$('oir').play()}catch(e){}vozBanner('🔊 Tu supervisor te está hablando — respondele aquí');try{if(Notification.permission==='granted'){const n=new Notification('🔊 Tu supervisor te está hablando',{body:'Entra a la página de turno para escucharlo y responderle.',tag:'voz',requireInteraction:true,silent:true});n.onclick=()=>{window.focus();n.close()}}}catch(e){}if(document.hidden){tVozBeep=tVozBeep||setInterval(()=>{try{if(Notification.permission==='granted'){var nn=new Notification('Tu supervisor te esta hablando',{body:'Entra a la pagina de turno para responderle.',tag:'voz',requireInteraction:true,silent:true});nn.onclick=()=>{window.focus();nn.close()}}}catch(e){}},15000);if(!tVoz){let v=false;tVoz=setInterval(()=>{document.title=(v=!v)?'🔊🔊 TE HABLAN':'⬅️ VUELVE AL TURNO'},800)}}}else{clearInterval(tVoz);clearInterval(tVozBeep);tVoz=tVozBeep=null;vozBanner('');if(!alarmaOn)document.title=TIT}}document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearInterval(tVozBeep);clearInterval(tVoz);tVozBeep=tVoz=null;if(!alarmaOn)document.title=TIT}});const PREVIO=2*6e4;function cuentaBanner(ms,msg){const b=$('cuenta');if(ms>0){const x=Math.ceil(ms/1000),m=x/60|0,r=('0'+x%60).slice(-2);b.textContent=(msg||'⚠️ Vuelve al trabajo: te queda ')+m+':'+r+' antes de avisar a tu supervisor';b.classList.add('on')}else b.classList.remove('on')}let ultCN=0,nCN=null;setInterval(()=>{if(true){cuentaBanner(0);if(nCN){try{nCN.close()}catch(e){}nCN=null}return}const now=Date.now();let falta=0,msg=null,corto=null;if(altoDesde&&now-altoDesde>=5000){falta=C.gracia-(now-altoDesde);msg='⚠️ Vuelve a tu sistema: te queda ';corto='Vuelve a tu sistema'}else{const ff=C.quieto-(now-movio);if(ff<=PREVIO){falta=ff;msg='⚠️ Vuelve al trabajo: te queda ';corto='Vuelve al trabajo'}}cuentaBanner(falta>0?falta:0,msg);if(falta>0){if(now-ultCN>=20000){ultCN=now;try{if(Notification.permission==='granted'){const x=Math.ceil(falta/1000),m=x/60|0,r=('0'+x%60).slice(-2);nCN=new Notification('⚠️ '+corto,{body:'Te queda '+m+':'+r+' antes de avisar a tu supervisor.',tag:'cuenta',requireInteraction:true,silent:true});nCN.onclick=()=>{window.focus();nCN.close()}}}catch(e){}}}else{ultCN=0;if(nCN){try{nCN.close()}catch(e){}nCN=null}}},1000);function llega(s){let d;try{d=JSON.parse(s)}catch(e){return}if(typeof d.t==='string'){const t=d.t.slice(0,500);dice(false,t);avisa('Mensaje de tu supervisor: '+t)}if('v'in d){if(d.v){habla=true;avisaVoz(true);pintaC()}else finVoz()}}
+// Vista en vivo: el video va directo al celular del supervisor.
+let pc=null,visto='',sondeando=false;
+function cierra(){finVoz();canal=voz=null;if(pc){pc.close();pc=null}}
+async function sondea(){if(!track||sondeando)return;sondeando=true;toma();
+  try{const d=await(await fetch(C.servidor+'?k='+encodeURIComponent(clave))).json();
+    if(Array.isArray(d.tareas))recibeT(d.tareas);
+    if(d.id&&d.id!==visto&&track){visto=d.id;
+      if(pausa){await enviar('resp',{id:d.id,pausa:1});return}
+      if(hay){const f=Math.min(1,960/grande.width),m=new OffscreenCanvas(grande.width*f|0,grande.height*f|0);m.getContext('2d').drawImage(grande,0,0,m.width,m.height);const b=await m.convertToBlob({type:'image/jpeg',quality:.45});const img=await new Promise(r=>{const l=new FileReader;l.onload=()=>r(l.result.split(',')[1]);l.readAsDataURL(b)});enviar('captura',{id:d.id,img})}
+      cierra();const c=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+      c.ondatachannel=e=>{const h=e.channel;canal=h;h.onmessage=x=>llega(x.data);h.onopen=pintaC;h.onclose=()=>{if(canal===h){canal=null;finVoz()}};pintaC()};c.onconnectionstatechange=()=>{if(pc===c&&c.connectionState==='failed')cierra()};await c.setRemoteDescription({type:'offer',sdp:d.sdp});c.addTrack(track,new MediaStream([track]));voz=c.getTransceivers().find(t=>t.receiver.track.kind==='audio')||null;if(voz){voz.direction='sendrecv';$('oir').srcObject=new MediaStream([voz.receiver.track])}await c.setLocalDescription();
+      if(c.iceGatheringState!=='complete')await Promise.race([new Promise(r=>c.onicegatheringstatechange=()=>c.iceGatheringState==='complete'&&r()),new Promise(r=>setTimeout(r,3000))]);
+      if(pc===c)await enviar('resp',{id:d.id,sdp:c.localDescription.sdp})}
+  }catch(e){}finally{sondeando=false}}
+async function enviar(tipo,extra={},conFoto=false){
+  const d={k:clave,tipo,...extra};
+  if(conFoto&&hay){const b=await grande.convertToBlob({type:'image/jpeg',quality:.6});d.foto=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)})}
+  for(let i=0;i<3;i++)try{await fetch(C.servidor,{method:'POST',mode:'no-cors',body:JSON.stringify(d)});return}catch(e){await new Promise(r=>setTimeout(r,4000*(i+1)))}
+}
+let vid=null;
+function dibuja(f,a,b){const e=Math.min(1600/a,1),w=Math.round(a*e),h=Math.round(b*e);if(grande.width!==w||grande.height!==h){grande.width=w;grande.height=h;ref=null}gx.drawImage(f,0,0,w,h);hay=true;ultFrame=Date.now()}
+function toma(){if(vid&&track&&!pausa&&vid.videoWidth)dibuja(vid,vid.videoWidth,vid.videoHeight)}
+async function leer(t){if(!window.MediaStreamTrackProcessor){vid=document.createElement('video');vid.muted=true;vid.srcObject=new MediaStream([t]);vid.play().then(toma,()=>{});return}
+  const r=new MediaStreamTrackProcessor({track:t}).readable.getReader();for(;;){const{value:f,done}=await r.read();if(done)return;
+  if(!pausa&&t===track)dibuja(f,f.displayWidth,f.displayHeight);f.close()}}
+function gris(){cx.drawImage(grande,0,0,W,H);const d=cx.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g}
+// Parte de la conversación (zona central) que cambió respecto a la última vista distinta.
+function cuanto(a,b){const[x0,y0,x1,y1]=C.zona;let n=0,m=0;for(let y=Math.floor(y0*H);y+B<=y1*H;y+=B)for(let x=Math.floor(x0*W);x+B<=x1*W;x+=B){let s=0;for(let j=0;j<B;j++)for(let i=0;i<B;i++)s+=Math.abs(a[(y+j)*W+x+i]-b[(y+j)*W+x+i]);n++;if(s/(B*B)>4)m++}return m/n}
+function tic(){if(!track||pausa)return;toma();const t=Date.now();
+  if(hay){const g=gris(),q=ref?cuanto(ref,g):1;window.__q=q;if(q>=C.alto){if(!altoDesde)altoDesde=t}else altoDesde=0;/* alto: ahora lo maneja el control de turno por OCR */
+    if(q>=C.cambio){ref=g;if(aviso)enviar('volvio',{min:Math.round((t-movio)/6e4)});movio=t;aviso=0}
+    else if(false){}
+    if(t-ultFoto>=proxima){ultFoto=t;proxima=azar();enviar('foto',{},true);avisa('Se acaba de revisar tu pantalla y la foto le llegó a tu supervisor.')}}
+  if(t-ultLatido>=C.latido){ultLatido=t;enviar('latido')}}
+const reloj=new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${C.cada})`])));reloj.onmessage=tic;
+const reloj2=new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${C.sondeo})`])));reloj2.onmessage=sondea;
+// Ventanita que queda encima de todo mientras eligen: si el navegador los manda a otra pestaña, el error los sigue.
+let guia=null;
+function pintaG(mal){if(!guia)return;const d=guia.document,e=(n,t,c)=>{const k=d.createElement(n);k.textContent=t;if(c)k.className=c;return k};d.body.className='flota'+(mal?' error':'');
+  const b=e('button',mal?'Intentar de nuevo':'Compartir toda mi pantalla','p');b.onclick=()=>{window.focus();setTimeout(inicia,500)};
+  d.body.replaceChildren(e('h1',mal?'❌ Tu turno NO empezó':'Falta un paso'),e('p',mal?'Compartiste solo una pestaña o ventana. Tienes que elegir "Pantalla completa".':'Dale al botón y arriba elige "Pantalla completa". No elijas una sola pestaña ni una ventana.'),b)}
+// Los navegadores mandan a la pestaña elegida aunque se les pida quedarse. Empezando desde la ventanita, no.
+const conG=!!window.documentPictureInPicture;
+function abreG(){return documentPictureInPicture.requestWindow({width:360,height:220}).then(w=>{guia=w;w.document.head.append(document.querySelector('style').cloneNode(true));w.addEventListener('pagehide',()=>{if(guia===w)guia=null});pintaG(malo)}).catch(()=>inicia())}
+function cierraG(){const w=guia;guia=null;guiaGrande=false;try{w?.close()}catch(e){}}
+let malo=false;function empezar(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{if(window.Notification&&Notification.permission!=='granted')Notification.requestPermission()}catch(e){}alarma(false);if(conG&&!guia)abreG();else inicia()}$('iniciar').onclick=empezar;$('reintentar').onclick=empezar;
+// Firefox no dice qué se compartió: se compara el tamaño con el de la pantalla.
+async function todaPantalla(t){const d=t.getSettings().displaySurface;if(d)return d==='monitor';
+  const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([t]);await v.play();const r=(v.videoWidth/v.videoHeight)/(screen.width/screen.height),e=v.videoWidth/(screen.width*devicePixelRatio);v.srcObject=null;return Math.abs(r-1)<.015&&e>.98}
+async function inicia(){
+  if(!navigator.mediaDevices?.getDisplayMedia||!window.OffscreenCanvas){pinta('Este navegador no permite compartir pantalla. Actualízalo o usa otro, en tu computadora.','mal');return}
+  malo=false;pintaG(false);
+  // Si eligen una pestaña o ventana, que el navegador los deje en esta página y no los mande allá.
+  let ctl=null;try{ctl=new CaptureController}catch(e){}
+  const quedate=()=>{for(const f of['focus-capturing-application','no-focus-change'])try{ctl.setFocusBehavior(f);return}catch(e){}};if(ctl)quedate();
+  try{const pide=navigator.mediaDevices.getDisplayMedia({...(ctl&&{controller:ctl}),video:{displaySurface:'monitor',frameRate:{max:2}},audio:false,monitorTypeSurfaces:'include',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'});const s=await pide;const nuevo=s.getVideoTracks()[0];
+    if(!await todaPantalla(nuevo)){nuevo.stop();noEmpezo();return}
+    sinError();if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+    track=nuevo;hay=false;ref=null;pausa=null;movio=ultFoto=ultLatido=Date.now();aviso=0;leer(track);
+    track.onended=()=>{if(track!==nuevo)return;track=null;cierra();cierraG();fueraAlarma(false);keepAlive(false);avisa('Dejaste de compartir pantalla. Vuelve a esta página y empieza de nuevo.');ui();pinta('Dejaste de compartir. Vuelve a empezar.','mal');enviar('corte')};
+    enviar('inicio');keepAlive(true);initOCR().then(marcaEstado);avisa('Empezó tu turno. Se va a revisar tu pantalla a ratos, sin hora fija. Si vas a salir, marca tu pausa.');ui();pinta('Compartiendo pantalla','ok');if(window.Notification&&Notification.permission!=='granted')$('ultimo').textContent='⚠️ Activa las notificaciones: clic en el candado de la barra de direcciones, Notificaciones, Permitir. Sin eso no te llegan los avisos encima del juego.'
+  }catch(e){pinta('No se compartió la pantalla. Inténtalo otra vez.','mal')}}
+// No compartió todo: rojo en la página, título de la pestaña y notificación por si quedó en otra pestaña.
+const TIT=document.title;let nota=null,ac=null,alarmaOn=false,tBeep=null,tTit=null,keepOsc=null;
+// Sonido inaudible continuo: evita que el navegador DUERMA la pestaña cuando el asesor está en otra app (si duerme, el cronómetro se congela y el lector queda con una foto vieja).
+function keepAlive(on){try{if(on){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!keepOsc){keepOsc=ac.createOscillator();const g=ac.createGain();g.gain.value=.0008;keepOsc.type='sine';keepOsc.frequency.value=40;keepOsc.connect(g);g.connect(ac.destination);keepOsc.start()}}else if(keepOsc){try{keepOsc.stop()}catch(e){}keepOsc=null}}catch(e){}}function beep(){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.6)}catch(e){}}function alarma(on){if(on===alarmaOn)return;alarmaOn=on;if(on){beep();tBeep=setInterval(beep,950);let v=false;tTit=setInterval(()=>{document.title=(v=!v)?'❌❌ NO COMPARTISTE':'⚠️ VUELVE A TU TURNO'},700)}else{clearInterval(tBeep);clearInterval(tTit);document.title=TIT}}
+function noEmpezo(){malo=true;$('alerta').classList.add('on');alarma(true);pintaG(true);pinta('❌ Tu turno NO empezó. Elegiste solo una pestaña o ventana. Tienes que elegir "Pantalla completa".','mal');$('pasos').className='error';$('iniciar').textContent='Intentar de nuevo';document.title='❌ NO EMPEZÓ TU TURNO';
+  try{if(Notification.permission==='granted'){nota=new Notification('❌ Tu turno NO empezó',{body:'Vuelve a la página de turno y elige Pantalla completa.',tag:'inicio',requireInteraction:true});nota.onclick=()=>{window.focus();nota.close()}}}catch(e){}window.focus()}
+function sinError(){malo=false;$('alerta').classList.remove('on');alarma(false);if(guia)guiaBase();$('pasos').className='';$('iniciar').textContent='Empezar turno y compartir pantalla';document.title=TIT;try{nota?.close()}catch(e){}}
+function ui(){$('pasos').hidden=!!track;$('iniciar').hidden=!!track;{const qv=$('queve');if(qv)qv.hidden=!!track;}$('enTurno').hidden=!track;$('volver').hidden=!pausa;pintaT();pintaC();document.querySelectorAll('[data-m]').forEach(b=>b.hidden=!!pausa)}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pausa=b.dataset.m;cierra();enviar('pausa',{motivo:pausa});ui();pinta('En pausa: '+pausa,'pausa')});
+$('volver').onclick=()=>{pausa=null;ref=null;movio=ultFoto=ultLatido=Date.now();aviso=0;enviar('regreso');ui();pinta('Compartiendo pantalla','ok')};
+$('fin').onclick=()=>{const t=track;track=null;cierra();cierraG();fueraAlarma(false);keepAlive(false);t.stop();enviar('fin');ui();pinta('Turno terminado. Buen trabajo.')};
+/* ===== Control de turno: ¿está su sistema de trabajo adelante? (OCR en el navegador del asesor, sin tokens) ===== */
+const FA=Object.assign({cada:1500,rapido:1500,limite:3*6e4,verde:5e3},window.__FA||{});
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// ============================================================================
+//  CONFIGURA AQUÍ LA DETECCIÓN  (clave para que funcione en TU negocio)
+//  El sistema "lee" la pantalla del asesor y decide si está trabajando o no,
+//  buscando palabras de TU sistema de trabajo (tu CRM, tu panel, etc.).
+//
+//  MENU = palabras/textos que SOLO aparecen cuando TU sistema está abierto de
+//         verdad (por ejemplo, opciones de su menú, títulos de sus pantallas,
+//         encabezados de columnas). Pon varias, en minúscula y sin tildes.
+//         Ejemplos genéricos (REEMPLÁZALOS por los de tu sistema):
+const MENU=[/* FluxWin */'crm global','todos los canales','todos los numeros','no contesta','por recoger','en transito','obteniendo datos','no leidas','destacadas','tienda hoy','equipo hoy','mas filtros','metricas por canal','agentes ia','tiendas shopify','shalom pro','validado hoy',/* Flujos Inteligentes */'conversaciones con tus leads','por responder','todos los embudos','filtros avanzados','nuevo chat','seleccionar todos','compromiso de pago','en seguimiento','pedidos realizados','envios masivos'].map(norm);
+//  MARCA = el nombre de tu sistema/CRM suelto (aparece en cualquier página que lo
+//          mencione, por eso solo no basta: cuenta junto con una palabra de MENU).
+const MARCA=['fluxwin','flujos inteligentes','smart force','lucy'].map(norm);
+// ============================================================================
+let ocr=null,ocrListo=null,leyendo=false,enFa=true,fueraDesde=0,avisoFuera=0,verdeHasta=0,ocrEstado='',ultRonda=0,outSeguidos=0,inSeguidos=0,ultTxt='',ultLeido=0,nLeidas=0;
+async function initOCR(){if(ocrListo)return ocrListo;ocrListo=(async()=>{try{if(!window.Tesseract)throw 0;ocr=await Tesseract.createWorker('eng',1);return true}catch(e){ocr=null;return false}})();return ocrListo}
+async function miraFaena(){if(window.__FORZAR!=null){enFa=!!window.__FORZAR;return enFa}if(leyendo||!ocr)return enFa;leyendo=true;try{toma();if(!hay)return enFa;const gw=grande.width||1280,gh=grande.height||720,sy=Math.round(gh*(C.recorteArriba??.12)),sh=Math.round(gh*(1-(C.recorteArriba??.12)-(C.recorteAbajo??.05))),w=Math.min(gw,1600),h=Math.max(1,Math.round(sh*(w/gw))),c=new OffscreenCanvas(w,h);c.getContext('2d').drawImage(grande,0,sy,gw,sh,0,0,w,h);const b=await c.convertToBlob({type:'image/png'});const{data}=await ocr.recognize(b);const txt=norm(data.text);window.__TXT=txt;ultTxt=txt.replace(/\s+/g,' ').trim().slice(0,70);ultLeido=Date.now();nLeidas++;const nMenu=MENU.filter(m=>m&&txt.includes(m)).length,nMarca=MARCA.filter(m=>m&&txt.includes(m)).length;enFa=(nMenu>=2)||(nMenu>=1&&nMarca>=1);window.__HIT=nMenu+' menu+'+nMarca+' marca'}catch(e){}finally{leyendo=false}return enFa}
+// El cartel se pinta en la página Y en la ventanita flotante (que queda encima del juego).
+function nodosCartel(d,estado,ms){const mk=(n,tx,c)=>{const k=d.createElement(n);if(tx)k.textContent=tx;if(c)k.className=c;return k};
+  if(estado==='rojo'){const x=Math.max(0,Math.ceil(ms/1000)),m=x/60|0,r=('0'+x%60).slice(-2);return['on rojo',[mk('h2','⚠️ Vuelve a tu turno'),mk('div',m+':'+r,'reloj'),mk('p','Regresa a tu sistema de trabajo antes de que llegue a 0, o se le avisa a tu supervisor.')]]}
+  if(estado==='verde')return['on verde',[mk('h2','✅ Volviste a tiempo'),mk('p','Sigue con tu turno.')]];
+  return['',[]]}
+function lineaViva(){const seg=ultLeido?Math.round((Date.now()-ultLeido)/1000):'—';return VERSION+' · LECTOR: '+(ocrEstado||'cargando…')+'\n'+(enFa?'EN TU TURNO ✅':'FUERA ⛔')+' · lecturas '+nLeidas+' · hace '+seg+'s'+(window.__HIT?' · vio: '+window.__HIT:'')+'\n“'+(ultTxt||'(sin texto leído)')+'”'}
+function pintaGuiaViva(){if(!guia)return;const p=guia.document.getElementById('gbase');if(p)p.textContent=lineaViva()}
+function guiaBase(){if(!guia)return;const d=guia.document;d.body.className='flota';const p=d.createElement('div');p.id='gbase';p.style.cssText='position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#9fe3bd;font-weight:700;font-size:15px;white-space:pre-wrap;line-height:1.4';p.textContent=lineaViva();const t=d.createElement('div');t.id='turno';d.body.replaceChildren(p,t)}
+function cartelTurno(estado,ms){for(const d of [document,guia&&guia.document].filter(Boolean)){let t=d.getElementById('turno');if(!t&&d!==document){guiaBase();t=d.getElementById('turno')}if(!t)continue;const[cls,ns]=nodosCartel(d,estado,ms);t.className=cls;t.replaceChildren(...ns)}tamGuia(estado==='rojo'||estado==='verde')}
+// Cuando está fuera, la ventanita flotante se hace grande y al centro; al volver, chica en la esquina.
+let guiaGrande=false;function tamGuia(g){if(!guia)return;if(g===guiaGrande)return;guiaGrande=g;try{if(g){const w=Math.round(screen.availWidth*.72),h=Math.round(screen.availHeight*.6);guia.resizeTo(w,h);guia.moveTo(Math.max(0,(screen.availWidth-w)/2|0),Math.max(0,(screen.availHeight-h)/2|0))}else{guia.resizeTo(360,220);guia.moveTo(Math.max(0,screen.availWidth-384),44)}}catch(e){}}
+// Aviso al asesor aunque esté en otra pestaña: título que parpadea + notificación.
+let faTit=null,faNota=null;const TITFA='⬅️ VUELVE A TU TURNO';
+// Alarma fuerte tipo sirena mientras está fuera de turno (suena en la compu del asesor).
+let sirena=null;
+function sirenaFuera(on){if(on){if(sirena)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}const toca=()=>{try{if(!ac)return;const t=ac.currentTime;[920,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=t+i*.28;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.55,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.26);o.start(s);o.stop(s+.28)})}catch(e){}};toca();sirena=setInterval(toca,1000)}else if(sirena){clearInterval(sirena);sirena=null}}
+function fueraAlarma(on,falta){if(on){sirenaFuera(true);if(!faTit){let v=false;faTit=setInterval(()=>{document.title=(v=!v)?TITFA:'⚠️⚠️ FUERA DE TURNO'},700)}try{if(Notification.permission==='granted'&&(!faNota||Date.now()-(faNota._t||0)>5000)){const x=falta>0?Math.ceil(falta/1000):0,m=x/60|0,r=('0'+x%60).slice(-2),body=falta>0?('Te queda '+m+':'+r+' para volver a tu sistema de trabajo.'):'Se le avisó a tu supervisor. Vuelve a tu turno.';try{faNota&&faNota.close()}catch(e){}faNota=new Notification('⚠️ Vuelve a tu turno',{body,tag:'fuera',requireInteraction:true,silent:true});faNota._t=Date.now();faNota.onclick=()=>{window.focus();faNota.close()}}}catch(e){}}else{sirenaFuera(false);if(faTit){clearInterval(faTit);faTit=null;if(!alarmaOn)document.title=TIT}if(faNota){try{faNota.close()}catch(e){}faNota=null}}}
+// Notificación verde cuando vuelve a tiempo.
+function notifVolvio(){try{if(faNota){faNota.close();faNota=null}}catch(e){}try{if(Notification.permission==='granted'){const n=new Notification('✅ Volviste a tiempo',{body:'Sigue con tu turno.',tag:'turno',silent:true});n.onclick=()=>{try{n.close()}catch(e){}};setTimeout(()=>{try{n.close()}catch(e){}},8000)}}catch(e){}}
+function marcaEstado(ok){const nuevo=ok?'🟢 Detección activa':'🔴 No se pudo activar la detección';if(nuevo===ocrEstado)return;ocrEstado=nuevo;if(guia)guiaBase();$('ultimo').textContent=ocrEstado+(ok?' · deja esta pestaña abierta todo tu turno':'. Avísale al dueño.');if(!ok){enviar('sindeteccion');avisa('No se pudo activar la detección de pantalla en tu navegador. Avísale al dueño.')}}
+// Doble-chequeo: una sola lectura mala no dispara; necesita 2 seguidas fuera. Volver al sistema lo corta al toque.
+async function ronda(now){now=now||Date.now();
+  // No leer con foto vieja: si el navegador congeló la captura, no reiniciar el conteo con una foto de FluxWin vieja.
+  if(ocr&&window.__FORZAR==null&&ultFrame&&(now-ultFrame)>3000){window.__STALE=1;return}
+  window.__STALE=0;const dentro=await miraFaena();now=Date.now();
+  if(dentro){outSeguidos=0;inSeguidos++;if(fueraDesde){fueraDesde=0;avisoFuera=0;verdeHasta=now+FA.verde;notifVolvio();movio=now;avisoQ=0}}
+  else{inSeguidos=0;outSeguidos++;if(outSeguidos>=2){if(!fueraDesde)fueraDesde=now;verdeHasta=0}}}
+// ===== Quieto: está DENTRO de su sistema de trabajo pero sin mover ni escribir 10 min =====
+let avisoQ=0,qTit=null,qNota=null;const PREVIOQ=2*6e4;
+function quietoFlash(on){if(on){if(!qTit){let v=false;qTit=setInterval(()=>{document.title=(v=!v)?'🟠 MUÉVETE':'⬅️ SIN ACTIVIDAD'},800)}}else if(qTit){clearInterval(qTit);qTit=null;if(!alarmaOn)document.title=TIT}}
+function quietoAviso(on,falta,min){if(on){if(!qNota||Date.now()-(qNota._t||0)>8000){try{if(Notification.permission==='granted'){const body=falta>0?'Mueve el mouse, abre un chat o escribe. Si sigues sin actividad se le avisa a tu supervisor.':('Llevas '+min+' min sin actividad. Se le avisó a tu supervisor.');try{qNota&&qNota.close()}catch(e){}qNota=new Notification('🟠 Sin actividad en tu turno',{body,tag:'quieto',requireInteraction:true,silent:true});qNota._t=Date.now();qNota.onclick=()=>{window.focus();qNota.close()}}}catch(e){}}quietoFlash(true)}else{if(qNota){try{qNota.close()}catch(e){}qNota=null}quietoFlash(false);avisoQ=0}}
+function chequeaQuieto(now){if(!hay||!ultFrame||(now-ultFrame)>5000){quietoAviso(false);return}const falta=C.quieto-(now-movio);if(falta>PREVIOQ){quietoAviso(false);return}if(falta>0){quietoAviso(true,falta)}else{const min=Math.round((now-movio)/6e4);quietoAviso(true,0,min);if(!avisoQ||now-avisoQ>=C.repetir){avisoQ=now;ultFoto=now;enviar('quieto',{min},true)}}}
+// Reloj en un Worker: NO se congela aunque el asesor esté en otra pestaña/juego.
+const relojT=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'])));
+relojT.onmessage=()=>{if(!track||pausa){quietoAviso(false);if(fueraDesde||verdeHasta||outSeguidos){fueraDesde=0;verdeHasta=0;outSeguidos=0;cartelTurno('');fueraAlarma(false)}return}
+  const now=Date.now(),dt=(fueraDesde||outSeguidos>0)?FA.rapido:FA.cada;
+  if(now-ultRonda>=dt){ultRonda=now;if(!ocr&&window.__FORZAR==null)initOCR().then(marcaEstado);if(ocr||window.__FORZAR!=null)ronda(now)}
+  {const d=$('dbg');if(d)d.textContent=lineaViva()+' · outSeg '+outSeguidos;}
+  if(!fueraDesde&&!verdeHasta)pintaGuiaViva();
+  if(verdeHasta){if(now<verdeHasta)cartelTurno('verde');else{verdeHasta=0;cartelTurno('')}fueraAlarma(false);quietoAviso(false);return}
+  if(fueraDesde){quietoAviso(false);const falta=FA.limite-(now-fueraDesde);if(falta>0){cartelTurno('rojo',falta);fueraAlarma(true,falta)}else{cartelTurno('rojo',0);fueraAlarma(true,0);if(!avisoFuera||now-avisoFuera>=C.repetir){avisoFuera=now;ultFoto=now;enviar('fuera',{min:Math.round((now-fueraDesde)/6e4)},true)}}}
+  else{cartelTurno('');fueraAlarma(false);chequeaQuieto(now)}};
+window.addEventListener('beforeunload',e=>{if(track)e.preventDefault()});
+</script></body></html>
