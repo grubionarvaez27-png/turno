@@ -18,7 +18,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16p
 </main><div id="alerta"><h2>❌ TU TURNO NO EMPEZÓ</h2><p>Compartiste solo una pestaña o una ventana, no toda la pantalla. <b>Tu supervisor no te ve.</b> Dale al botón y elige “Pantalla completa”.</p><button class="p" id="reintentar">Compartir toda mi pantalla</button></div><div id="vozbar"></div><div id="cuenta"></div><div id="turno"></div><div id="dbg" style="position:fixed;left:8px;bottom:8px;z-index:10001;max-width:52%;background:#000c;color:#8fe6c8;font:12px/1.35 ui-monospace,monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap;pointer-events:none"></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script>
 // ↓↓↓ PEGA AQUÍ la URL de tu servidor (la que te da Apps Script al "Implementar"). Debe terminar en /exec ↓↓↓
 const SERVIDOR='https://script.google.com/macros/s/AKfycbxjb3A-5cYsrsOskGjsw81UjJV8Pl5FC5p2RzxnfAUhWlJxSOYSWFRMXvpl1wesC0-jQA/exec';
-const VERSION='v9';
+const VERSION='v10';
 try{const v=document.createElement('div');v.textContent='turno '+VERSION;v.style.cssText='position:fixed;top:6px;right:8px;z-index:10002;background:#0009;color:#7fd8c0;font:12px ui-monospace,monospace;padding:3px 7px;border-radius:6px;pointer-events:none';document.body.appendChild(v)}catch(e){}
 const C=Object.assign({servidor:SERVIDOR,cada:15e3,quieto:10*6e4,repetir:15*6e4,foto:[45*6e4,75*6e4],latido:2*6e4,sondeo:12e3,zona:[.33,.17,.75,.86],cambio:.12,alto:.3,gracia:2*6e4},window.__CFG||{});
 const $=i=>document.getElementById(i),clave=decodeURIComponent(location.hash.slice(1)),W=640,H=360,B=16;
@@ -182,8 +182,8 @@ async function ronda(now){now=now||Date.now();
   // No leer con foto vieja: si el navegador congeló la captura, no reiniciar el conteo con una foto de FluxWin vieja.
   if(ocr&&window.__FORZAR==null&&ultFrame&&(now-ultFrame)>3000){window.__STALE=1;return}
   window.__STALE=0;const dentro=await miraFaena();now=Date.now();
-  if(dentro){outSeguidos=0;inSeguidos++;if(fueraDesde){enviar('volvio',{min:Math.max(1,Math.round((now-fueraDesde)/6e4))});fueraDesde=0;avisoFuera=0;verdeHasta=now+FA.verde;notifVolvio();movio=now;avisoQ=0}}
-  else{inSeguidos=0;outSeguidos++;if(outSeguidos>=2){if(!fueraDesde){fueraDesde=now;enviar('cuenta',{motivo:(ultTxt||'').slice(0,60)},true)}verdeHasta=0}}}
+  if(dentro){outSeguidos=0;inSeguidos++;if(fueraDesde){if(avisoFuera)enviar('volvio',{min:Math.max(1,Math.round((now-fueraDesde)/6e4))});fueraDesde=0;avisoFuera=0;verdeHasta=now+FA.verde;notifVolvio();movio=now;avisoQ=0}}
+  else{inSeguidos=0;outSeguidos++;if(outSeguidos>=2){if(!fueraDesde){fueraDesde=now}verdeHasta=0}}}
 // ===== Quieto: está DENTRO de su sistema de trabajo pero sin mover ni escribir 10 min =====
 let avisoQ=0,qTit=null,qNota=null;const PREVIOQ=2*6e4;
 function quietoFlash(on){if(on){if(!qTit){let v=false;qTit=setInterval(()=>{document.title=(v=!v)?'🟠 MUÉVETE':'⬅️ SIN ACTIVIDAD'},800)}}else if(qTit){clearInterval(qTit);qTit=null;if(!alarmaOn)document.title=TIT}}
@@ -197,7 +197,7 @@ relojT.onmessage=()=>{if(!track||pausa){quietoAviso(false);if(fueraDesde||verdeH
   {const d=$('dbg');if(d)d.textContent=lineaViva()+' · outSeg '+outSeguidos;}
   if(!fueraDesde&&!verdeHasta)pintaGuiaViva();
   if(verdeHasta){if(now<verdeHasta)cartelTurno('verde');else{verdeHasta=0;cartelTurno('')}fueraAlarma(false);quietoAviso(false);return}
-  if(fueraDesde){quietoAviso(false);const falta=FA.limite-(now-fueraDesde);if(falta>0){cartelTurno('rojo',falta);fueraAlarma(true,falta)}else{cartelTurno('rojo',0);fueraAlarma(true,0);if(!avisoFuera||now-avisoFuera>=C.repetir){avisoFuera=now;ultFoto=now;enviar('fuera',{min:Math.round((now-fueraDesde)/6e4)},true)}}}
+  if(fueraDesde){quietoAviso(false);const falta=FA.limite-(now-fueraDesde);if(falta>0){cartelTurno('rojo',falta);fueraAlarma(true,falta)}else{cartelTurno('rojo',0);fueraAlarma(true,0);if(!avisoFuera||now-avisoFuera>=C.repetir){avisoFuera=now;ultFoto=now;enviar('fuera',{min:Math.round((now-fueraDesde)/6e4),sal:new Date(fueraDesde).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'})},true)}}}
   else{cartelTurno('');fueraAlarma(false);chequeaQuieto(now)}};
 window.addEventListener('beforeunload',e=>{if(track)e.preventDefault()});
 </script>
