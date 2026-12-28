@@ -18,7 +18,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16p
 </main><div id="alerta"><h2>❌ TU TURNO NO EMPEZÓ</h2><p>Compartiste solo una pestaña o una ventana, no toda la pantalla. <b>Tu supervisor no te ve.</b> Dale al botón y elige “Pantalla completa”.</p><button class="p" id="reintentar">Compartir toda mi pantalla</button></div><div id="vozbar"></div><div id="cuenta"></div><div id="turno"></div><div id="dbg" style="position:fixed;left:8px;bottom:8px;z-index:10001;max-width:52%;background:#000c;color:#8fe6c8;font:12px/1.35 ui-monospace,monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap;pointer-events:none"></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script>
 // ↓↓↓ PEGA AQUÍ la URL de tu servidor (la que te da Apps Script al "Implementar"). Debe terminar en /exec ↓↓↓
 const SERVIDOR='https://script.google.com/macros/s/AKfycbxjb3A-5cYsrsOskGjsw81UjJV8Pl5FC5p2RzxnfAUhWlJxSOYSWFRMXvpl1wesC0-jQA/exec';
-const VERSION='v13';
+const VERSION='v14';
 try{const v=document.createElement('div');v.textContent='turno '+VERSION;v.style.cssText='position:fixed;top:6px;right:8px;z-index:10002;background:#0009;color:#7fd8c0;font:12px ui-monospace,monospace;padding:3px 7px;border-radius:6px;pointer-events:none';document.body.appendChild(v)}catch(e){}
 const C=Object.assign({servidor:SERVIDOR,cada:15e3,quieto:10*6e4,repetir:15*6e4,foto:[45*6e4,75*6e4],latido:2*6e4,sondeo:12e3,zona:[.33,.17,.75,.86],cambio:.12,alto:.3,gracia:2*6e4},window.__CFG||{});
 const $=i=>document.getElementById(i),clave=decodeURIComponent(location.hash.slice(1)),W=640,H=360,B=16;
@@ -94,7 +94,7 @@ function gris(){cx.drawImage(grande,0,0,W,H);const d=cx.getImageData(0,0,W,H).da
 function cuanto(a,b){const[x0,y0,x1,y1]=C.zona;let n=0,m=0;for(let y=Math.floor(y0*H);y+B<=y1*H;y+=B)for(let x=Math.floor(x0*W);x+B<=x1*W;x+=B){let s=0;for(let j=0;j<B;j++)for(let i=0;i<B;i++)s+=Math.abs(a[(y+j)*W+x+i]-b[(y+j)*W+x+i]);n++;if(s/(B*B)>4)m++}return m/n}
 function tic(){if(!track||pausa)return;toma();const t=Date.now();
   if(hay){const g=gris(),q=ref?cuanto(ref,g):1;window.__q=q;if(q>=C.alto){if(!altoDesde)altoDesde=t}else altoDesde=0;/* alto: ahora lo maneja el control de turno por OCR */
-    if(q>=C.cambio){ref=g;if(aviso)enviar('volvio',{min:Math.round((t-movio)/6e4)});movio=t;aviso=0}
+    if(q>=C.cambio){ref=g;if(aviso||avisoQ){enviar('volvio',{min:Math.max(1,Math.round((t-movio)/6e4))});avisoQ=0}movio=t;aviso=0}
     else if(false){}
     if(t-ultFoto>=proxima){ultFoto=t;proxima=azar();enviar('foto',{},true);avisa('Se acaba de revisar tu pantalla y la foto le llegó a tu supervisor.')}}
   if(t-ultLatido>=C.latido){ultLatido=t;enviar('latido')}}
